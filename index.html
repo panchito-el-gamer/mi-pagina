@@ -147,11 +147,11 @@
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-1 gap-3 shrink-0 lg:w-60">
           <div class="rounded-2xl bg-slate-950/80 border border-slate-800 px-4 py-3 flex items-center justify-between">
             <span class="text-xs text-slate-400 font-medium">Juegos</span>
-            <span id="statTotalGames" class="font-display font-bold text-lg text-white">8</span>
+            <span id="statTotalGames" class="font-display font-bold text-lg text-white">15</span>
           </div>
           <div class="rounded-2xl bg-slate-950/80 border border-slate-800 px-4 py-3 flex items-center justify-between">
             <span class="text-xs text-slate-400 font-medium">Con URL</span>
-            <span id="statLinkedGames" class="font-display font-bold text-lg text-cyan-400">0/8</span>
+            <span id="statLinkedGames" class="font-display font-bold text-lg text-cyan-400">15/15</span>
           </div>
           <div class="col-span-2 sm:col-span-1 lg:col-span-1 rounded-2xl bg-slate-950/80 border border-slate-800 px-4 py-3 flex items-center justify-between">
             <span class="text-xs text-slate-400 font-medium">Guardado</span>
@@ -177,6 +177,12 @@
           </button>
           <button type="button" data-category="Arcade / Lab" class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-[#111522] text-slate-300 hover:bg-slate-800 border border-slate-800">
             Arcade / Lab
+          </button>
+          <button type="button" data-category="Puzle y Cartas" class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-[#111522] text-slate-300 hover:bg-slate-800 border border-slate-800">
+            Puzle y Cartas
+          </button>
+          <button type="button" data-category="Simulación" class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-[#111522] text-slate-300 hover:bg-slate-800 border border-slate-800">
+            Simulación
           </button>
         </div>
 
@@ -371,6 +377,8 @@
               <option value="Acción">Acción</option>
               <option value="Incremental">Incremental</option>
               <option value="Arcade / Lab">Arcade / Lab</option>
+              <option value="Puzle y Cartas">Puzle y Cartas</option>
+              <option value="Simulación">Simulación</option>
             </select>
           </div>
           <div>
@@ -521,7 +529,7 @@
       {
         id: 'Bajoterra',
         title: 'Bajoterra',
-        category: 'accion',
+        category: 'Acción',
         badge: 'bajoterra',
         accent: 'lime',
         emoji: '🐌',
@@ -593,7 +601,7 @@
       {
         id:'mahjong-trio',
         title:'Mahjong Trio',
-        category:'Puzzle',
+        category: 'Puzle y Cartas',
   badge:'Triples and Levels',
   accent:'cyan',
   emoji:'🀄',
@@ -605,7 +613,7 @@
 {
   id:'solitario',
   title:'Solitaire',
-  category:'Cards',
+  category: 'Puzle y Cartas',
   badge:'Classic 1 or 3 Cards',
   accent:'lime',
   emoji:'♠',
@@ -617,7 +625,7 @@
 {
   id:'pou-gordisimo',
   title:'Chubby Pou',
-  category:'Simulation',
+  category: 'Simulación',
   badge:'Pet and Mini-games',
   accent:'lime',
   emoji:'🫃',
@@ -629,7 +637,7 @@
 {
   id:'umbra-ultima-linea',
   title:'UMBRA: Last Line',
-  category:'Action',
+  category: 'Acción',
   badge:'Survival',
   accent:'cyan',
   emoji:'🔫',
@@ -640,7 +648,7 @@
       }
     ];
 
-    const STORAGE_KEY = 'urgye_fun_panchito_games_v2';
+    const STORAGE_KEY = 'urgye_fun_panchito_games_v3';
 
     let games = loadGames();
     let activeCategory = 'Todos';
@@ -751,10 +759,20 @@ function getAccentStyles(accent) {
       statLinkedGames.textContent = `${linked}/${total}`;
     }
 
+    function normalizeCategory(cat = '') {
+      const c = String(cat).trim().toLowerCase();
+      if (c === 'accion' || c === 'acción' || c === 'action') return 'Acción';
+      if (c === 'incremental') return 'Incremental';
+      if (c === 'arcade / lab' || c === 'arcade' || c === 'lab') return 'Arcade / Lab';
+      if (c === 'puzzle' || c === 'cards' || c === 'puzle' || c === 'cartas' || c === 'puzle y cartas') return 'Puzle y Cartas';
+      if (c === 'simulation' || c === 'simulación' || c === 'simulacion') return 'Simulación';
+      return cat;
+    }
+
     function getFilteredGames() {
       const q = searchQuery.trim().toLowerCase();
       return games.filter(game => {
-        const matchesCat = activeCategory === 'Todos' || game.category === activeCategory;
+        const matchesCat = activeCategory === 'Todos' || normalizeCategory(game.category) === activeCategory;
         if (!matchesCat) return false;
         if (!q) return true;
         const haystack = [
@@ -1089,7 +1107,7 @@ document.getElementById('btnDownloadHtml').addEventListener('click', () => {
       if (!confirmReset) {
         confirmReset = true;
         this.textContent = 'Toca de nuevo para confirmar';
-        notify('Toca otra vez para restaurar los 8 juegos base', '⚠️');
+        notify(`Toca otra vez para restaurar los ${INITIAL_GAMES.length} juegos base`, '⚠️');
         setTimeout(() => {
           confirmReset = false;
           this.textContent = 'Restablecer catálogo';
